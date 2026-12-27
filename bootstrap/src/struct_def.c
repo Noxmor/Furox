@@ -1,0 +1,132 @@
+#include "assert.h"
+#include "ast.h"
+#include "parser.h"
+#include "early_resolution.h"
+#include "symbol.h"
+
+static void struct_field_init(ASTStructField* field, const char* name,
+                              SymbolVisibility visibility, AST* type)
+{
+    field->name = name;
+    field->visibility = visibility;
+    field->type = type;
+}
+
+static void struct_def_init(ASTStructDef* struct_def, const char* name,
+                            StructKind kind, AST* generic_params)
+{
+    struct_def->name = name;
+    struct_def->kind = kind;
+    struct_def->generic_params = generic_params;
+    list_init(&struct_def->fields);
+    list_init(&struct_def->instantiated_types);
+}
+
+AST* struct_field_parse(Parser* parser)
+{
+    AST* ast = parser_create_ast(parser, FRX_AST_TYPE_STRUCT_FIELD);
+    ASTStructField* field = &ast->struct_field;
+
+    ast->span.lo = parser_current_span(parser).lo;
+
+    SymbolVisibility visibility = FRX_SYMBOL_VISIBILITY_PRIVATE;
+    if (parser_current_type(parser) == FRX_TOKEN_TYPE_KW_PUB)
+    {
+        visibility = FRX_SYMBOL_VISIBILITY_PUBLIC;
+        parser_eat(parser, FRX_TOKEN_TYPE_KW_PUB);
+    }
+    else if (parser_current_type(parser) == FRX_TOKEN_TYPE_KW_MOD)
+    {
+        visibility = FRX_SYMBOL_VISIBILITY_MODULE;
+        parser_eat(parser, FRX_TOKEN_TYPE_KW_MOD);
+    }
+
+    const char* name = parse_ident(parser);
+
+    parser_eat(parser, FRX_TOKEN_TYPE_COLON);
+
+    AST* type = type_specifier_parse(parser);
+
+    ast->span.hi = parser_current_span(parser).hi;
+    parser_eat(parser, FRX_TOKEN_TYPE_SEMI);
+
+    struct_field_init(field, name, visibility, type);
+
+    return ast;
+}
+
+static void struct_field_resolve_early(AST* ast, ResolutionContext* ctx)
+{
+    FRX_ASSERT(ast != NULL);
+
+    FRX_ASSERT(ast->type == FRX_AST_TYPE_STRUCT_FIELD);
+
+    ASTStructField* field = &ast->struct_field;
+
+    type_specifier_resolve(field->type, ctx);
+}
+
+AST* struct_def_parse(Parser* parser, SymbolVisibility visibility)
+{
+    AST* ast = parser_create_ast(parser, FRX_AST_TYPE_STRUCT_DEF);
+    ASTStructDef* struct_def = &ast->struct_def;
+
+    ast->span.lo = parser_current_span(parser).lo;
+
+    StructKind kind = FRX_STRUCT_KIND_COUNT;
+    if (parser_current_type(parser) == FRX_TOKEN_TYPE_KW_STRUCT)
+    {
+        kind = FRX_STRUCT_KIND_NAMED;
+        parser_eat(parser, FRX_TOKEN_TYPE_KW_STRUCT);
+    }
+    else
+    {
+        kind = FRX_STRUCT_KIND_UNION;
+        parser_eat(parser, FRX_TOKEN_TYPE_KW_UNION);
+    }
+
+    const char* name = parse_ident(parser);
+
+    parser_push_scope(parser);
+
+    AST* generic_params = NULL;
+    if (parser_match(parser, FRX_TOKEN_TYPE_LT))
+    {
+        generic_params = generic_params_parse(parser);
+    }
+
+    parser_eat(parser, FRX_TOKEN_TYPE_LBRACE);
+
+    struct_def_init(struct_def, name, kind, generic_params);
+
+    while (!parser_match(parser, FRX_TOKEN_TYPE_RBRACE))
+    {
+        AST* struct_field = struct_field_parse(parser);
+        list_add(&struct_def->fields, struct_field);
+    }
+
+    ast->span.hi = parser_current_span(parser).hi;
+    parser_eat(parser, FRX_TOKEN_TYPE_RBRACE);
+
+    parser_pop_scope(parser);
+
+    parser_insert_symbol(parser, visibility, FRX_SYMBOL_TYPE_STRUCT,
+                         struct_def->name, ast);
+
+    return ast;
+}
+
+void struct_def_resolve_early(AST* ast, ResolutionContext* ctx)
+{
+    FRX_ASSERT(ast != NULL);
+
+    FRX_ASSERT(ast->type == FRX_AST_TYPE_STRUCT_DEF);
+
+    ASTStructDef* struct_def = &ast->struct_def;
+
+    for (usize i = 0; i < list_size(&struct_def->fields); ++i)
+    {
+        AST* field = list_get(&struct_def->fields, i);
+        struct_field_resolve_early(field, ctx);
+    }
+}

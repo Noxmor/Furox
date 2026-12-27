@@ -1,0 +1,40 @@
+mod frx::frontend;
+
+use frx::core::SourceSpan;
+
+pub enum TokenKind : u8
+{
+    Eof;
+}
+
+union TokenData
+{
+    ident: char*;
+    int_literal: u64;
+}
+
+pub struct Token
+{
+    kind: TokenKind;
+    span: SourceSpan;
+    data: TokenData;
+}
+
+impl Token
+{
+    pub fn new(kind: TokenKind) -> Self
+    {
+        let token = Self
+        {
+            kind: kind;
+            span: SourceSpan::new(0, 0);
+        };
+
+        return token;
+    }
+
+    pub fn kind(self*) -> TokenKind
+    {
+        return self.kind;
+    }
+}

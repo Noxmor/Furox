@@ -1,0 +1,14 @@
+mod test;
+
+struct Foo {
+    pub bar: i32;
+}
+
+fn main() -> i32 {
+    let foo = Foo
+    {
+        bar: 0;
+    };
+
+    return foo.bar;
+}

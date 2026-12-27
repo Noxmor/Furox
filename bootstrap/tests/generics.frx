@@ -1,0 +1,13 @@
+mod test;
+
+fn generic_func<T>(x: T) -> i32
+{
+    return 0;
+}
+
+fn main() -> i32
+{
+    let x: i32 = 1;
+
+    return generic_func::<i32>(x);
+}

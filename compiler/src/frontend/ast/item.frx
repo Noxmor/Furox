@@ -1,0 +1,49 @@
+mod frx::frontend::ast;
+
+pub enum ItemKind : u8
+{
+    Struct;
+    Enum;
+    Func;
+}
+
+union ItemData
+{
+    struct_: Struct;
+    enum_: Enum;
+    func: Func;
+}
+
+pub struct Item
+{
+    kind: ItemKind;
+    data: ItemData;
+}
+
+pub struct Struct
+{
+
+}
+
+pub struct Enum
+{
+
+}
+
+pub struct Func
+{
+
+}
+
+impl Item
+{
+    pub fn new(kind: ItemKind) -> Self
+    {
+        let item = Self
+        {
+            kind: kind;
+        };
+
+        return item;
+    }
+}
