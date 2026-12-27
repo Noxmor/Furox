@@ -1,0 +1,55 @@
+use std::libc::realloc;
+
+pub struct Vector<T>
+{
+    items: T*;
+    size: usize;
+    capacity: usize;
+}
+
+impl Vector<T>
+{
+    pub fn new() -> Self
+    {
+        return Self
+        {
+            items: nullptr;
+            size: 0;
+            capacity: 0;
+        };
+    }
+
+    fn resize(self)
+    {
+        if (self.capacity == 0)
+        {
+            self.capacity = 1;
+        }
+        else
+        {
+            self.capacity *= 2;
+        }
+
+        self.items = realloc(self.items, self.capacity * sizeof(T));
+    }
+
+    pub fn push_back(self, item: T)
+    {
+        if (self.size >= self.capacity)
+        {
+            self.resize();
+        }
+
+        self.items[self.size++] = item;
+    }
+
+    pub fn get(self, index: usize) -> T*
+    {
+        return &self.items[index];
+    }
+
+    pub fn size(self) -> usize
+    {
+        return self.size;
+    }
+}
