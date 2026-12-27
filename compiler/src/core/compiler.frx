@@ -1,0 +1,27 @@
+mod frx::core;
+
+use frx::core::libc::*;
+use frx::frontend::Lexer;
+use frx::frontend::TokenKind;
+
+pub struct Compiler
+{
+
+}
+
+impl Compiler
+{
+    pub fn run(argc: i32, argv: char**) -> i32
+    {
+        let lexer = Lexer::from_src("fn main() -> i32 { return 0; }");
+
+        let token = lexer.next();
+        while (token.kind() != TokenKind::Eof)
+        {
+            printf("%zu\n", token.kind());
+            token = lexer.next();
+        }
+
+        return 0;
+    }
+}

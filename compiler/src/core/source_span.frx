@@ -1,0 +1,19 @@
+mod frx::core;
+
+pub struct SourceSpan
+{
+    lo: usize;
+    hi: usize;
+}
+
+impl SourceSpan
+{
+    pub fn new(lo: usize, hi: usize) -> Self
+    {
+        return Self
+        {
+            lo: lo;
+            hi: hi;
+        };
+    }
+}

@@ -1,0 +1,35 @@
+mod frx::core;
+
+use frx::core::libc::*;
+
+pub struct SourceFile
+{
+    src: char*;
+    size: usize;
+
+    start_pos: usize;
+    end_pos: usize;
+}
+
+impl SourceFile
+{
+    pub fn new(filepath: char*) -> Self
+    {
+        let file = fopen(filepath, "r");
+        if (file != nullptr)
+        {
+            fclose(file);
+        }
+
+        let src = nullptr;
+        let size = 0;
+
+        return Self
+        {
+            src: src;
+            size: size;
+            start_pos: 0;
+            end_pos: 0;
+        };
+    }
+}

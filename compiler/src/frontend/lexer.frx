@@ -1,0 +1,29 @@
+mod frx::frontend;
+
+use Token;
+use frx::frontend::TokenKind;
+
+pub struct Lexer
+{
+    src: char*;
+}
+
+impl Lexer
+{
+    pub fn from_src(src: char*) -> Self
+    {
+        let lexer = Self
+        {
+            src: src;
+        };
+
+        return lexer;
+    }
+
+    pub fn next(self*) -> Token
+    {
+        let tok = Token::new(TokenKind::Eof);
+
+        return tok;
+    }
+}
